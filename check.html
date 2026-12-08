@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wirklich verstanden?</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101418;color:#f2f2f2;line-height:1.5;min-height:100vh}
+main{max-width:30rem;margin:0 auto;padding:2rem 1.25rem 3rem;text-align:center}
+h1{font-size:2rem;line-height:1.15;margin-bottom:1rem}
+h2{font-size:1.2rem;margin:2rem 0 .75rem}
+p{margin-bottom:1rem}
+ul{list-style:none;text-align:left}
+li{background:#1c232b;border-radius:.75rem;padding:.8rem 1rem;margin-bottom:.6rem}
+.yellow{color:#ffd43b}
+.qr{background:#fff;border-radius:.75rem;padding:.5rem;width:15rem;max-width:100%;margin:0 auto 1rem}
+.qr svg{display:block;width:100%;height:auto}
+button,.btn{display:block;width:100%;font:inherit;font-weight:700;border:0;border-radius:.75rem;padding:1rem;margin-top:.75rem;cursor:pointer;background:#ffd43b;color:#111;text-decoration:none}
+button.second{background:#2b343f;color:#f2f2f2}
+a{color:#8cc8ff}
+small{display:block;color:#9aa5b1;margin-top:2rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<main>
+  <section id="ask">
+    <h1>Hast du <span class="yellow">WIRKLICH</span> verstanden, dass man nicht wahllos QR-Codes scannt?</h1>
+    <p>Denn … du bist schon wieder einem gefolgt. 🙃</p>
+    <button id="yes">Ja, natürlich!</button>
+    <button id="no" class="second">Offensichtlich nicht</button>
+  </section>
+
+  <section id="quiz" hidden>
+    <p id="intro"></p>
+    <h2 id="q"></h2>
+    <div id="answers"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <button id="next" hidden>Weiter</button>
+  </section>
+
+  <section id="end" hidden>
+    <h1 class="yellow">Jetzt aber! 🎓</h1>
+    <p id="score"></p>
+    <ul>
+      <li><strong>Stopp:</strong> Woher kommt der Code?</li>
+      <li><strong>Lies:</strong> Wohin führt die Adresse?</li>
+      <li><strong>Denk:</strong> Warum will die Seite etwas von mir?</li>
+    </ul>
+    <p>Falls du doch einmal Daten eingegeben hast: Passwort sofort ändern, bei Zahlungsdaten die Bank anrufen und jemandem Bescheid sagen. Das ist nicht peinlich.</p>
+    <button id="again" class="second">Nochmals</button>
+  </section>
+</main>
+
+<script>
+var $ = function(id){return document.getElementById(id)};
+var Q = [
+  {q:'An der Tür hängt ein QR-Code: «Gratis-WLAN – hier scannen». Was tust du?',
+   a:['Scannen, gratis ist gratis','Nachfragen, ob der Code wirklich von hier stammt','Scannen, aber nur kurz'], ok:1,
+   why:'Jede Person kann einen Zettel aufhängen. Auch «nur kurz» öffnet die Seite.'},
+  {q:'Welche Adresse gehört wirklich zu beispiel.ch?',
+   a:['beispiel.ch.login-konto.com','beispiel-login.ch','login.beispiel.ch'], ok:2,
+   why:'Entscheidend ist, was direkt vor dem ersten einzelnen «/» steht: Dort muss .beispiel.ch (oder beispiel.ch) das Ende bilden.'},
+  {q:'Nach einem Scan sollst du dich mit deinem Schulpasswort anmelden. Und jetzt?',
+   a:['Seite schliessen und den gewohnten Weg zum Login nehmen','Anmelden, die Seite sieht echt aus','Ein falsches Passwort zum Testen eingeben'], ok:0,
+   why:'Aussehen lässt sich leicht kopieren. Auch Ausprobieren verrät der Gegenseite, dass du mitmachst.'}
+];
+var i = 0, right = 0;
+function show(id){['ask','quiz','end'].forEach(function(s){$(s).hidden = s !== id}); window.scrollTo(0,0)}
+function start(text){i = 0; right = 0; $('intro').textContent = text; show('quiz'); ask()}
+function ask(){
+  var item = Q[i];
+  $('q').textContent = (i+1) + '/' + Q.length + ': ' + item.q;
+  $('feedback').textContent = ''; $('next').hidden = true; $('answers').innerHTML = '';
+  item.a.forEach(function(text, n){
+    var b = document.createElement('button'); b.className = 'second'; b.textContent = text;
+    b.onclick = function(){
+      var all = $('answers').children;
+      for(var k=0;k<all.length;k++) all[k].disabled = true;
+      all[item.ok].style.background = '#1f7a45';
+      if(n === item.ok){right++} else {b.style.background = '#a33232'}
+      $('feedback').textContent = (n === item.ok ? '✅ Richtig. ' : '❌ Leider nein. ') + item.why;
+      $('feedback').style.marginTop = '1rem'; $('next').hidden = false;
+    };
+    $('answers').appendChild(b);
+  });
+}
+$('yes').onclick = function(){start('Das sagen alle. Beweis es:')};
+$('no').onclick = function(){start('Ehrlich währt am längsten. Dann üben wir:')};
+$('next').onclick = function(){
+  i++;
+  if(i < Q.length){$('intro').textContent = ''; ask(); return}
+  $('score').textContent = right + ' von ' + Q.length + ' richtig. ' + (right === Q.length ? 'Du hast es wirklich verstanden.' : 'Da geht noch was.');
+  show('end');
+};
+$('again').onclick = function(){show('ask')};
+</script>
+</body>
+</html>
